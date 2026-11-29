@@ -1,7 +1,7 @@
 [project]
 name = "cadbuildr-pneumatics"
-version = "0.1.0"
-description = "Pneumatic components for CADbuildr: ISO 15552 / ISO 6432 / ISO 21287 cylinders with sliding rods, ISO mountings and rod ends, push-in fittings and tubing, ISO 5599-1 valves, FRL units, Festo / SMC part numbers, force / air / buckling calculators"
+version = "0.2.0"
+description = "Pneumatic components for CADbuildr: ISO 15552 / ISO 6432 / ISO 21287 cylinders with sliding rods, Festo DFM / SMC MGP guided cylinders, Festo VUVG / VTUG / MPA-L valve islands, SMC SY manifolds, tube routing, ISO mountings and rod ends, push-in fittings and tubing, ISO 5599-1 valves, FRL units, Festo / SMC part numbers, force / air / buckling calculators"
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.10.0,<4.0.0"

@@ -1,6 +1,6 @@
 ---
 name: cadbuildr-pneumatics
-description: Pneumatic components with cadbuildr.pneumatics — ISO 15552 profile cylinders (32-125), ISO 6432 round cylinders (8-25, SMC CJ2), ISO 21287 compact cylinders with a sliding piston rod (stroke_position), foot / flange / swivel / trunnion mountings, ISO 8140 rod clevis and ISO 8139 rod eye, push-in fittings 4-12 mm (straight, elbow, tee, bulkhead; R / G / NPT), PU / PA tubing with bend-radius checks, silencers, flow controls, ISO 5599-1 valve envelopes, sub-bases, manifolds, FRL units, Festo / SMC part numbers (DSBC, DSNU, ADN, QS, C96, CJ2, KQ2), force / air consumption / Euler buckling.
+description: Pneumatic components with cadbuildr.pneumatics — ISO 15552 profile cylinders (32-125), ISO 6432 round cylinders (8-25, SMC CJ2), ISO 21287 compact cylinders with a sliding piston rod (stroke_position), foot / flange / swivel / trunnion mountings, ISO 8140 rod clevis and ISO 8139 rod eye, push-in fittings 4-12 mm (straight, elbow, tee, bulkhead; R / G / NPT), PU / PA tubing with bend-radius checks, silencers, flow controls, ISO 5599-1 valve envelopes, sub-bases, manifolds, Festo VUVG valve islands (ValveIsland on VABM / VTUG rails, VUVG order codes, multipin / IO-Link / AS-i envelopes, VTUG and MPA-L envelopes), SMC SY3000 / SY5000 manifolds, tube routing between push-in ports with bend-radius checks, Festo DFM / SMC MGP guided cylinders, ISO 6432 / ISO 21287 foot / flange / clevis mountings, FRL units, Festo / SMC part numbers (DSBC, DSNU, ADN, QS, C96, CJ2, KQ2), force / air consumption / Euler buckling.
 ---
 
 # cadbuildr-pneumatics
@@ -79,6 +79,51 @@ size and form must match (`ThreadMismatch`); an R taper in a G port connects wit
 Functions: `5/2 single solenoid`, `5/2 double solenoid`, `5/3 closed / exhaust / pressure centre`.
 `FRLUnit("AC20", port="1/4", thread_type="Rc"|"G"|"NPT")` (`port_in`, `port_out`, `gauge`).
 
+## Valve islands (Festo VUVG, VTUG, MPA-L; SMC SY)
+
+```python
+from cadbuildr.pneumatics import ValveIsland, VUVGValve, vuvg_code, parse_vuvg, VTUGEnvelope, MPALEnvelope
+isl = ValveIsland(4, ["M52", "B52", None, "VUVG-L14-P53C-T-Q8-1R8L"], size=14, port="Q8")
+isl.interface("station0_2")      # TubePort od 8 on valve 0 (ports 2 / 4 on top of each valve)
+isl.interface("port_1")          # supply G1/4 on the rail end (port_3 / port_5 exhausts)
+isl.bom_lines()                  # VABM-L1-14S-G14-4, VUVG-L14-..., VABB-L1-14 with quantities
+ValveIsland(8, size=10, electrical="IO-Link")   # VTUG: VAEM I-Port + rail + end plate, VUVG-S..-1T1L
+vuvg_code(14, "M52", "Q8")       # 'VUVG-L14-M52-MT-Q8-1R8L'; parse_vuvg() validates a code
+```
+
+- `electrical`: `individual` (M8 per valve, VABM-L1-..S, 2-16 positions), `AS-i` (same +
+  AS-i module envelope), `multipin`, `multipin flat cable`, `IO-Link` (VTUG, 4-24 positions,
+  overall length = catalogue L1).
+- `valves` entries: function (`M52`, `B52`, `P53C/U/E`, `T32C/U/H`, or "5/2 single
+  solenoid"...), a full order code, a dict of `VUVGValve` kwargs, `None` = blanking plate.
+- Ports per size: 10 `M5`/`M7`/`Q4`/`Q6`, 14 `G18`/`Q4`/`Q6`/`Q8`, 18 `G14`/`Q6`/`Q8`/`Q10`.
+- `VTUGEnvelope(size, positions)`, `MPALEnvelope(size, positions, qs)`: keep-outs with
+  `station{i}_2/4` ports at the catalogue grid (10.5 / 16 / 19; MPA-L 10.7 / 14.9 / 21.2).
+- SMC: `SYValveIsland(3000|5000, n_stations, valves=["single", "double", None], port="C6")`,
+  `station{i}_A/B`, `port_P/EA/EB`; `bom_lines()` -> `SS5Y3-41-04-C6`, `*SY3140-5LZ`.
+
+## Tube routing
+
+```python
+from cadbuildr.pneumatics import route_tube, TubeRoute
+route_tube(asm, island.interface("station0_2"), fitting.interface("tube"), via=[(0, 150, 150)])
+TubeRoute(6, "PU", [(0, 0, 0), (0, 0, 60), (80, 0, 60)], radius=20)   # lines + arcs
+```
+
+Ends are seated at the ports' insertion depth and connected (OD checked). Radius defaults to
+the tube's minimum bending radius; a smaller one gives a `pneumatics.bend_radius` error in
+`check()`; bends that do not fit raise `RouteError`. Built as segmented solids (no sweep).
+
+## Guided cylinders and small-cylinder mountings
+
+`GuidedCylinder("Festo DFM" | "SMC MGP", bore, stroke, stroke_position)` (DFM 12-25 strokes
+10-100, MGPM 12-100 strokes 10-50): `tool` (yoke face), `port_rear/front`, `base`;
+`overall_length` = catalogue L1 / A + stroke; `part_number` `DFM-16-40-P-A-GF` / `MGPM16-30Z`.
+ISO 6432: `RoundFootMounting(bore)` (HBN), `RoundFlangeMounting(bore)` (FBN) on
+`front_mount` (cylinder `with_nut=False`), `ClevisFoot(pin_d)` (LBN) + `ClevisPin` on
+`rear_eye`. ISO 21287: `CompactFootMounting`, `CompactFlangeMounting`,
+`CompactSwivelFlange` (+ `ClevisFoot`) on `front_mount` / `rear_mount`.
+
 ## Vendor part numbers
 
 ```python
@@ -105,6 +150,6 @@ fittings and silencers; checks payload lift and lists the (unrouted) tube runs.
 
 ## Not modelled
 
-Tube routing between ports (tubes are straight or one bend), valve spools / coils
-(envelopes), cushioning screws, M5 push-in fittings, the ISO 5599-1 seat layout
+Valve spools / coils (envelopes; VUVG bodies are solid with real ports), internal
+manifold passages (simplified), exact swept tube paths (segmented solids), cushioning screws, M5 push-in fittings, the ISO 5599-1 seat layout
 (bolt / orifice positions estimated).

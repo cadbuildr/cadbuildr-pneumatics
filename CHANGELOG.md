@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 — 2026-11-29
+
+- Valve islands: Festo VUVG valves (sizes 10 / 14 / 18, in-line and semi
+  in-line, threaded or push-in ports 2 / 4, M8 box), VABM-L1-..S manifold
+  rails (catalogue length table, grid, end ports), VABB blanking plates, VTUG
+  rail / end plate / VAEM multi-pin and IO-Link interface envelopes, AS-i
+  module envelope, `VTUGEnvelope` and `MPALEnvelope` keep-outs; the
+  `ValveIsland` configurator exposes every station's ports 2 / 4 as
+  `TubePort`s and lists Festo order codes (`vuvg_code` / `parse_vuvg`).
+- SMC SY3000 / SY5000 type 41 manifolds (`SYManifoldBase`,
+  `SYValveEnvelope`, `SYValveIsland`) with SMC order codes.
+- Tube routing: `TubeRoute` and `route_tube` (lines + arcs of one bend
+  radius as segmented tube solids, minimum-bend-radius check, `RouteError`).
+- Guided cylinders: `GuidedCylinder` (Festo DFM 12-25, SMC MGPM 12-100) with
+  housing and yoke on a slider joint.
+- ISO 6432 mountings (HBN foot, FBN flange, LBN clevis foot) and ISO 21287
+  mountings (HNA foot, FNC flange, SNCL swivel flange).
+- `M14` added to the metric thread table.
+
 ## 0.1.0 — 2026-11-28
 
 First release (developed in the CADbuildr monorepo, `py/packages/cadbuildr/pneumatics`).
