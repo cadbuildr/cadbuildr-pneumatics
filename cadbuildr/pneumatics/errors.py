@@ -6,6 +6,7 @@ __all__ = [
     "BucklingError",
     "PartNumberError",
     "PneumaticsError",
+    "RouteError",
     "StrokeError",
     "ThreadMismatch",
     "TubeSizeMismatch",
@@ -39,6 +40,11 @@ class TubeSizeMismatch(PneumaticsError):
 
 class PartNumberError(PneumaticsError):
     """A vendor part number that does not follow the catalogue grammar."""
+
+
+class RouteError(PneumaticsError):
+    """A tube route that cannot be built: coincident or reversing points, or
+    bends whose tangent lengths do not fit on the straights between them."""
 
 
 class BucklingError(PneumaticsError):
