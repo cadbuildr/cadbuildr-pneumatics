@@ -14,6 +14,15 @@
 * :mod:`.vendors`: Festo / SMC part numbers -> configurations.
 * :mod:`.calc`: force (F = p A, annulus on return), air consumption, Euler
   buckling (also a ``__checks__`` on every cylinder).
+* :mod:`.islands`: Festo VUVG valves, VABM manifold rails, VABB blanking
+  plates, VTUG / MPA-L terminal envelopes, the ``ValveIsland`` configurator
+  with Festo order codes (``VUVG-L14-M52-MT-Q8-1R8L``).
+* :mod:`.smc_valves`: SMC SY3000 / SY5000 type 41 manifolds and valves.
+* :mod:`.routing`: tube routing between push-in ports (lines + arcs, bend
+  radius checked).
+* :mod:`.guided`: compact guided cylinders Festo DFM / SMC MGP.
+* :mod:`.small_mountings`: ISO 6432 (HBN, FBN, LBN) and ISO 21287 (HNA,
+  FNC, SNCL) mountings.
 * :mod:`.demos`: a pick-and-place axis assembled only with ``connect``.
 
 Everything that mates carries a typed interface (:mod:`.interfaces`):
@@ -50,6 +59,7 @@ from .errors import (
     BucklingError,
     PartNumberError,
     PneumaticsError,
+    RouteError,
     StrokeError,
     ThreadMismatch,
     TubeSizeMismatch,
@@ -67,6 +77,22 @@ from .fittings import (
     fitting_thread,
 )
 from .frl import FRLModuleEnvelope, FRLUnit, ModularSpacer
+from .guided import GuidedCylinder, GuidedHousing, GuidedYoke, guided_layout
+from .islands import (
+    ELECTRICAL,
+    ElectricalInterfaceEnvelope,
+    MPALEnvelope,
+    TerminalEndPlate,
+    VABMRail,
+    VTUGEnvelope,
+    VTUGRail,
+    VUVGBlankingPlate,
+    VUVGValve,
+    VUVG_FUNCTIONS,
+    ValveIsland,
+    parse_vuvg,
+    vuvg_code,
+)
 from .interfaces import (
     CylinderMount,
     FittingThread,
@@ -94,6 +120,16 @@ from .mountings import (
     TrunnionFlange,
     TrunnionSupport,
 )
+from .routing import TubeRoute, fillet_path, port_pose, route_tube
+from .small_mountings import (
+    ClevisFoot,
+    CompactFlangeMounting,
+    CompactFootMounting,
+    CompactSwivelFlange,
+    RoundFlangeMounting,
+    RoundFootMounting,
+)
+from .smc_valves import SY_FUNCTIONS, SYManifoldBase, SYValveEnvelope, SYValveIsland, sy_valve_code
 from .threads import CosmeticThread, ThreadSpec, check_thread_pair, thread_spec
 from .valves import SolenoidValveEnvelope, ValveManifold, ValveOnSubBase, ValveSubBase
 from .vendors import CATALOGUES, from_part_number, parse_part_number
@@ -132,6 +168,12 @@ TOOLBAR = {
                 "SwivelFlange",
                 "TrunnionFlange",
                 "TrunnionSupport",
+                "RoundFootMounting",
+                "RoundFlangeMounting",
+                "ClevisFoot",
+                "CompactFootMounting",
+                "CompactFlangeMounting",
+                "CompactSwivelFlange",
             ],
         },
         {
@@ -149,6 +191,7 @@ TOOLBAR = {
                 "BulkheadNut",
                 "PneumaticTube",
                 "TubeBend",
+                "TubeRoute",
                 "Silencer",
                 "FlowControlValve",
             ],
@@ -162,6 +205,29 @@ TOOLBAR = {
                 "ValveSubBase",
                 "ValveManifold",
             ],
+        },
+        {
+            "id": "valve_islands",
+            "label": "Valve islands",
+            "items": [
+                "ValveIsland",
+                "VUVGValve",
+                "VABMRail",
+                "VUVGBlankingPlate",
+                "VTUGRail",
+                "TerminalEndPlate",
+                "ElectricalInterfaceEnvelope",
+                "VTUGEnvelope",
+                "MPALEnvelope",
+                "SYValveIsland",
+                "SYManifoldBase",
+                "SYValveEnvelope",
+            ],
+        },
+        {
+            "id": "guided",
+            "label": "Guided cylinders",
+            "items": ["GuidedCylinder", "GuidedHousing", "GuidedYoke"],
         },
         {
             "id": "air_prep",
@@ -183,19 +249,29 @@ __all__ = [
     "BulkheadNut",
     "CATALOGUES",
     "CarriagePlate",
+    "ClevisFoot",
     "ClevisPin",
     "CompactCylinder",
     "CompactCylinderBody",
+    "CompactFlangeMounting",
+    "CompactFootMounting",
+    "CompactSwivelFlange",
     "CosmeticThread",
     "CylinderCap",
     "CylinderMount",
+    "ELECTRICAL",
+    "ElectricalInterfaceEnvelope",
     "FRLModuleEnvelope",
     "FRLUnit",
     "FittingThread",
     "FlangeMounting",
     "FlowControlValve",
     "FootMounting",
+    "GuidedCylinder",
+    "GuidedHousing",
+    "GuidedYoke",
     "ISO15552Cylinder",
+    "MPALEnvelope",
     "ModularSpacer",
     "ModuleIn",
     "ModuleOut",
@@ -218,11 +294,19 @@ __all__ = [
     "RodNut",
     "RoundCylinder",
     "RoundCylinderBody",
+    "RoundFlangeMounting",
+    "RoundFootMounting",
+    "RouteError",
+    "SYManifoldBase",
+    "SYValveEnvelope",
+    "SYValveIsland",
+    "SY_FUNCTIONS",
     "Silencer",
     "SolenoidValveEnvelope",
     "SphericalBushing",
     "StrokeError",
     "SwivelFlange",
+    "TerminalEndPlate",
     "ThreadMismatch",
     "ThreadSpec",
     "TrunnionBearing",
@@ -232,9 +316,17 @@ __all__ = [
     "TubeBend",
     "TubeEnd",
     "TubePort",
+    "TubeRoute",
     "TubeSizeMismatch",
     "UnknownSize",
+    "VABMRail",
+    "VTUGEnvelope",
+    "VTUGRail",
+    "VUVGBlankingPlate",
+    "VUVGValve",
+    "VUVG_FUNCTIONS",
     "ValveFace",
+    "ValveIsland",
     "ValveManifold",
     "ValveOnSubBase",
     "ValveSeat",
@@ -244,10 +336,17 @@ __all__ = [
     "buckling_load",
     "check_thread_pair",
     "cylinder_force",
+    "fillet_path",
     "fitting_thread",
     "from_part_number",
+    "guided_layout",
     "iso15552_layout",
     "max_stroke_for_load",
     "parse_part_number",
+    "parse_vuvg",
+    "port_pose",
+    "route_tube",
+    "sy_valve_code",
     "thread_spec",
+    "vuvg_code",
 ]

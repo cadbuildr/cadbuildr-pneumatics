@@ -43,6 +43,36 @@ Sources (public datasheets; dimensions only):
 * FRL: SMC "Modular F.R.L. Units AC10 to AC60" catalogue, Dimensions
   (A, B, C, F, G, J, P1, P2, masses),
   https://docs.rs-online.com/8c24/A700000013416186.pdf
+* Festo VUVG valves, VABM manifold rails, VABB blanking plates, VTUG valve
+  terminals and VAEM electrical interfaces: Festo "Solenoid valves VUVG /
+  Valve terminals VTUG" catalogue 2017/02 (VUVG-L-10/14/18 dimensions B1,
+  H1, L1, L7 / L6, L8 .. L12, D2; VABM-L1-..S rail B2 .. B6, H2, H3, L1 /
+  L2 tables and weights; VTUG I-Port L1 / L3 / L5 tables, B1, H1, grid;
+  VAEM-L1-S-M1 / -M3 / -PT B1, L1, H1; order codes VUVG / VABM),
+  https://docs.rs-online.com/9a74/0900766b815c34bf.pdf
+* Festo MPA-L: grid / width / length of the sub-bases from the Festo data
+  sheets VMPAL-AP-10 (554311: 10.7 / 107.3 mm), VMPAL-AP-14-... (560979:
+  14.9 / 107.3 mm), VMPAL-AP-20 (560974: 21.2 / 107.3 mm),
+  https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/554312.pdf ;
+  end plate VMPAL-EPL-AP data sheet (8087171: 43.1 x 107.5 x 50.2 mm),
+  https://docs.rs-online.com/c82e/A700000014440397.pdf ; widths, QS port
+  sizes and max. 32 positions: Festo "Valve terminals" overview,
+  https://docs.rs-online.com/2a44/A700000014068365.pdf
+* SMC SY3000 / SY5000 base-mounted bar-stock manifolds type 41: SMC
+  "Series SY 5 Port Rubber Seal Solenoid Valve" catalogue, SS5Y3-41 /
+  SS5Y5-41 dimensions (pitch, L1 / L2 table, base height and depth, A / B
+  port heights, P / EA / EB spacing, valve length, weight formula, order
+  codes), https://docs.rs-online.com/eebc/0900766b80e372f1.pdf
+* SMC MGP compact guide cylinders: SMC "Compact Guide Cylinder Series MGP"
+  catalogue, MGPM / MGPL common dimensions ø12 .. ø100,
+  https://www.ocpneumatics.com/content/pdf/smc/70AMGP.pdf
+* Festo DFM guided drives: Festo "Guided drives DFM/DFM-B" catalogue
+  2021/04, Data sheet - Dimensions Ø12 .. 25,
+  https://docs.rs-online.com/0bfc/A700000007851031.pdf
+* ISO 6432 mountings: Festo DSNU catalogue 2025/05 (above), Accessories:
+  foot HBN, flange FBN, clevis foot LBN.
+* ISO 21287 mountings: Festo ADN catalogue 2023/05 (above), Accessories:
+  foot HNA, flange FNC, swivel flange SNCL.
 """
 
 from __future__ import annotations
@@ -69,6 +99,20 @@ __all__ = [
     "SNCL",
     "TUBING",
     "ZNCF",
+    "VUVG",
+    "VABM_S",
+    "VTUG",
+    "VAEM",
+    "MPAL",
+    "SY",
+    "MGP",
+    "DFM",
+    "HBN",
+    "FBN",
+    "LBN",
+    "HNA",
+    "FNC_ADN",
+    "SNCL_ADN",
 ]
 
 # --------------------------------------------------------------------------- #
@@ -403,3 +447,207 @@ ROUND_SERIES: Dict[str, Dict[int, Dict[str, Any]]] = {
     "ISO 6432": DSNU,
     "SMC CJ2": CJ2_ROUND,
 }
+
+
+# --------------------------------------------------------------------------- #
+# Festo VUVG in-line valves (2017/02 catalogue, dimensions per size)
+# --------------------------------------------------------------------------- #
+# B1 width, H body height (H1; size 18: H2), H1 overall height, L1 overall
+# length (both operator heads), L7 body length (size 18: L6), p135 pitch of
+# ports 3 / 1 / 5 underneath (L9; size 18: L12), p24 distance of ports 2 /
+# 4 on top (L10), D2 through-hole for screwing valves together, Lh their
+# distance (L4; size 18: L7), Hh their centre below the top (H2; size 18:
+# H3), pilot port 12/14 thread, ports: order-code port -> thread or push-in
+# tube OD, mass_g product weight of the double-solenoid B52 valve, pitch =
+# VABM grid. Ports 1 / 3 / 5 thread underneath = the size's thread.
+VUVG: Dict[int, Dict[str, Any]] = {
+    10: dict(B1=10.2, H=32.5, H1=32.5, L1=86.5, L7=47.0, p135=11.0, p24=12.0,
+             D2=3.2, Lh=27.0, Hh=3.6, pilot="M3", base="M5", mass_g=55, pitch=10.5,
+             ports={"M5": "M5", "M7": "M7x1", "Q4": 4, "Q6": 6, "Q4H": 4, "Q6H": 6}),
+    14: dict(B1=14.4, H=34.8, H1=34.8, L1=107.0, L7=66.5, p135=14.9, p24=18.0,
+             D2=3.2, Lh=37.0, Hh=5.8, pilot="M5", base="G1/8", mass_g=89, pitch=16.0,
+             ports={"G18": "G1/8", "Q4": 4, "Q6": 6, "Q8": 8}),
+    18: dict(B1=18.3, H=37.8, H1=43.1, L1=129.4, L7=86.0, p135=21.1, p24=23.8,
+             D2=4.2, Lh=52.0, Hh=6.4, pilot="M5", base="G1/4", mass_g=164, pitch=19.0,
+             ports={"G14": "G1/4", "Q6": 6, "Q8": 8, "Q10": 10}),
+}  # fmt: skip
+
+# VABM-L1-..S manifold rail for in-line valves (individual wiring):
+# pitch (grid), L1 = a + pitch * n, holes L2 = L1 - dl at L3 from each end,
+# W rail width, H rail height, end ports 1 / 3 / 5 thread, their distances
+# from the rear edge (B4, B3, B2; size 18: B6, B5, B4) and axis height H3,
+# hole D, mass = m0 + dm (n - 2) g (size 18: the catalogue repeats the
+# size 14 weights, so no mass is given), positions 2 .. 16.
+VABM_S: Dict[int, Dict[str, Any]] = {
+    10: dict(pitch=10.5, a=19.5, dl=10.0, L3=5.0, W=52.1, H=16.8, port="G1/8",
+             port_y=(8.0, 24.5, 41.0), port_z=9.8, D=4.5, m0=63, dm=15),
+    14: dict(pitch=16.0, a=18.0, dl=10.0, L3=5.0, W=72.9, H=20.0, port="G1/4",
+             port_y=(16.4, 36.5, 56.6), port_z=10.6, D=4.5, m0=118, dm=41),
+    18: dict(pitch=19.0, a=23.0, dl=12.0, L3=6.0, W=95.6, H=29.0, port="G3/8",
+             port_y=(18.8, 47.8, 76.8), port_z=11.5, D=4.5, m0=None, dm=None),
+}  # fmt: skip
+VABM_POSITIONS = (2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16)
+
+# VTUG valve terminal with I-Port interface, outlet on top (VABM-L1-..G /
+# ..HW rails): grid, L1 = L0 + (n - 1) grid (L1 - L3 of the table), L5
+# left end to the first valve position, B1 overall depth, B2 rail depth, H1
+# overall height, ports 1 / 3 / 5 thread on the supply plate, ports 2 / 4
+# thread / push-in, 12/14 pilot; ports 1 / 3 / 5 from the rear edge (B6,
+# B5, B4), positions 4 .. 24.
+VTUG: Dict[int, Dict[str, Any]] = {
+    10: dict(pitch=10.5, L0=71.5, L5=57.3, B1=91.5, B2=54.0, H1=102.3, port="G1/8",
+             port24="M5", port_y=(9.8, 25.6, 41.5)),
+    14: dict(pitch=16.0, L0=80.0, L5=60.6, B1=110.0, B2=70.0, H1=113.1, port="G1/4",
+             port24="G1/8", port_y=(16.0, 36.5, 56.5)),
+    18: dict(pitch=19.0, L0=82.5, L5=63.5, B1=131.0, B2=90.5, H1=121.5, port="G3/8",
+             port24="G1/4", port_y=(21.5, 47.5, 72.3)),
+}  # fmt: skip
+VTUG_POSITIONS = (4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 24)
+
+# VAEM-L1-S electrical interfaces of the VTUG: B1 depth, L1 length along
+# the terminal, H1 height above the rail.
+VAEM: Dict[str, Dict[str, Any]] = {
+    "multipin": dict(type="VAEM-L1-S-M1", code="M1", B1=90.5, L1=41.9, H1=18.9),
+    "multipin flat cable": dict(type="VAEM-L1-S-M3", code="M3", B1=90.5, L1=41.9, H1=32.7),
+    "IO-Link": dict(type="VAEM-L1-S-{n}-PT", code="PT", B1=91.0, L1=42.5, H1=25.0),
+}  # fmt: skip
+
+# MPA-L sub-base grid, sub-base length (across), QS sizes of ports 2 / 4;
+# valve height 55 (catalogue "overall length 107 mm, height 55 mm"); left
+# end plate VMPAL-EPL-AP 43.1 wide x 107.5 long x 50.2 high; max. 32
+# positions.
+MPAL: Dict[int, Dict[str, Any]] = {
+    10: dict(grid=10.7, L=107.3, qs=(4, 6), part="VMPAL-AP-10"),
+    14: dict(grid=14.9, L=107.3, qs=(6, 8), part="VMPAL-AP-14"),
+    20: dict(grid=21.2, L=107.3, qs=(8, 10, 12), part="VMPAL-AP-20"),
+}  # fmt: skip
+MPAL_COMMON = dict(H=55.0, EPL_W=43.1, EPL_L=107.5, EPL_H=50.2, max_positions=32)
+
+# SMC SY base-mounted bar-stock manifold type 41: pitch, L1 = a + pitch n,
+# L2 = L1 - dl, x0 first station from the end, base depth D and height H,
+# A / B port heights, P / EA / EB end-port thread, P from the edge yP and
+# EA / EB +- dP from P, valve length (double solenoid) and height above the
+# base (grommet), A / B port options, weight W = w1 n + w0 g.
+SY: Dict[int, Dict[str, Any]] = {
+    3000: dict(pitch=10.5, a=17.5, dl=8.0, x0=14.0, D=53.7, H=28.5, zA=20.7, zB=6.5,
+               port="Rc1/8", yP=30.5, dP=15.5, valve_L=97.3, valve_H=29.0,
+               ab={"M5": "M5", "C4": 4, "C6": 6}, w1=30, w0=50),
+    5000: dict(pitch=16.0, a=20.5, dl=10.5, x0=18.5, D=66.8, H=33.0, zA=23.5, zB=7.5,
+               port="Rc1/4", yP=37.8, dP=20.0, valve_L=119.8, valve_H=30.4,
+               ab={"01": "Rc1/8", "C6": 6, "C8": 8}, w1=61, w0=101),
+}  # fmt: skip
+
+# SMC MGPM (slide bearing), stroke <= 50 mm: A overall (plate face to the
+# guide-rod ends, A - B = E guide-rod projection), B plate face to body rear, DA rod, DB guide rod, FA plate thickness, G body thickness,
+# H body width, T plate width, S plate thickness across, U guide-rod
+# distance, P port, MM / ML body mounting thread / depth on VA x VB, NN
+# plate thread on R x Q, port.
+MGP: Dict[int, Dict[str, Any]] = {
+    12: dict(A=42, B=42, DA=6, DB=8, FA=8, G=26, H=58, T=56, S=22, U=41, Q=14, R=48,
+             VA=50, VB=37, MM="M4", ML=10, NN="M4", P="M5"),
+    16: dict(A=46, B=46, DA=8, DB=10, FA=8, G=30, H=64, T=62, S=25, U=46, Q=16, R=54,
+             VA=56, VB=38, MM="M5", ML=12, NN="M5", P="M5"),
+    20: dict(A=53, B=53, DA=10, DB=12, FA=10, G=36, H=83, T=81, S=30, U=54, Q=18, R=70,
+             VA=72, VB=44, MM="M5", ML=13, NN="M5", P="Rc1/8"),
+    25: dict(A=53.5, B=53.5, DA=12, DB=16, FA=10, G=42, H=93, T=91, S=38, U=64, Q=26, R=78,
+             VA=82, VB=50, MM="M6", ML=15, NN="M6", P="Rc1/8"),
+    32: dict(A=97, B=59.5, DA=16, DB=20, FA=12, G=48, H=112, T=110, S=44, U=78, Q=30, R=96,
+             VA=98, VB=63, MM="M8", ML=20, NN="M8", P="Rc1/8"),
+    40: dict(A=97, B=66, DA=16, DB=20, FA=12, G=54, H=120, T=118, S=44, U=86, Q=30, R=104,
+             VA=106, VB=72, MM="M8", ML=20, NN="M8", P="Rc1/8"),
+    50: dict(A=106.5, B=72, DA=20, DB=25, FA=16, G=64, H=148, T=146, S=60, U=110, Q=40, R=130,
+             VA=130, VB=92, MM="M10", ML=22, NN="M10", P="Rc1/4"),
+    63: dict(A=106.5, B=77, DA=20, DB=25, FA=16, G=78, H=162, T=158, S=70, U=124, Q=50, R=130,
+             VA=142, VB=110, MM="M10", ML=22, NN="M10", P="Rc1/4"),
+    80: dict(A=115, B=96.5, DA=25, DB=30, FA=22, G=91.5, H=202, T=198, S=75, U=156, Q=52,
+             R=174, VA=180, VB=140, MM="M12", ML=25, NN="M12", P="Rc3/8"),
+    100: dict(A=137, B=116, DA=30, DB=36, FA=25, G=111.5, H=240, T=236, S=90, U=188, Q=64,
+              R=210, VA=210, VB=166, MM="M14", ML=31, NN="M14", P="Rc3/8"),
+}  # fmt: skip
+MGP_STROKES = (10, 20, 25, 30, 40, 50)
+
+# Festo DFM (plain bearing GF): B1 plate width, B2 housing width, H1 plate
+# height, H2 housing height, L20 housing length at zero stroke (L2 -
+# stroke), L4 plate thickness, L7 guide-rod projection behind the housing
+# for strokes < 40 / >= 40, D7 guide rod (GF), B12 guide-rod distance, EE.
+DFM: Dict[int, Dict[str, Any]] = {
+    12: dict(B1=60, B2=58, H1=28, H2=26, L20=36, L4=13, L7=(0, 6), D7=10, B12=41, EE="M5"),
+    16: dict(B1=67, B2=65, H1=32, H2=30, L20=38, L4=12, L7=(0, 17), D7=12, B12=46, EE="M5"),
+    20: dict(B1=83, B2=81, H1=36, H2=34, L20=41, L4=14, L7=(0, 26), D7=14, B12=58, EE="M5"),
+    25: dict(B1=95, B2=93, H1=44, H2=42, L20=45.6, L4=14, L7=(13.4, 23.4), D7=16, B12=68,
+             EE="G1/8"),
+}  # fmt: skip
+DFM_STROKES = (10, 20, 25, 30, 40, 50, 80, 100)
+
+# ISO 6432 foot HBN (one foot): AB hole, AH axis height, AO, AT thickness,
+# AU foot length, R1 upright radius, TR hole spacing, US width; mass g
+# (HBN-..x1); key = bore.
+HBN: Dict[int, Dict[str, Any]] = {
+    8: dict(AB=4.5, AH=16, AO=5, AT=3, AU=11, R1=10, TR=25, US=35, mass=22, sku="HBN-8/10x1"),
+    10: dict(AB=4.5, AH=16, AO=5, AT=3, AU=11, R1=10, TR=25, US=35, mass=22, sku="HBN-8/10x1"),
+    12: dict(AB=5.5, AH=20, AO=6, AT=4, AU=14, R1=13, TR=32, US=42, mass=43, sku="HBN-12/16x1"),
+    16: dict(AB=5.5, AH=20, AO=6, AT=4, AU=14, R1=13, TR=32, US=42, mass=43, sku="HBN-12/16x1"),
+    20: dict(AB=6.6, AH=25, AO=8, AT=5, AU=17, R1=20, TR=40, US=54, mass=95, sku="HBN-20/25x1"),
+    25: dict(AB=6.6, AH=25, AO=8, AT=5, AU=17, R1=20, TR=40, US=54, mass=95, sku="HBN-20/25x1"),
+}  # fmt: skip
+
+# ISO 6432 flange FBN: AB hole, AT thickness, TF hole spacing, UF length,
+# UR width; mass g.
+FBN: Dict[int, Dict[str, Any]] = {
+    8: dict(AB=4.5, AT=3, TF=30, UF=40, UR=25, mass=12, sku="FBN-8/10"),
+    10: dict(AB=4.5, AT=3, TF=30, UF=40, UR=25, mass=12, sku="FBN-8/10"),
+    12: dict(AB=5.5, AT=4, TF=40, UF=53, UR=30, mass=26, sku="FBN-12/16"),
+    16: dict(AB=5.5, AT=4, TF=40, UF=53, UR=30, mass=26, sku="FBN-12/16"),
+    20: dict(AB=6.6, AT=5, TF=50, UF=66, UR=40, mass=52, sku="FBN-20/25"),
+    25: dict(AB=6.6, AT=5, TF=50, UF=66, UR=40, mass=52, sku="FBN-20/25"),
+}  # fmt: skip
+
+# Clevis foot LBN (for the ISO 6432 rear eye and the ISO 21287 / 15552
+# swivel eye): CM slot, EK pin, FL pivot height, GL, HB hole, LE, MR, RG
+# hole spacing, UX width; key = pin diameter; mass g.
+LBN: Dict[int, Dict[str, Any]] = {
+    4: dict(CM=8.1, EK=4, FL=24, GL=13.8, HB=4.5, LE=21.5, MR=5, RG=12.5, UX=20, mass=20, sku="LBN-8/10"),
+    6: dict(CM=12.1, EK=6, FL=27, GL=13, HB=5.5, LE=24, MR=7, RG=15, UX=25, mass=40, sku="LBN-12/16"),
+    8: dict(CM=16.1, EK=8, FL=30, GL=16, HB=6.6, LE=26, MR=10, RG=20, UX=32, mass=84, sku="LBN-20/25"),
+    10: dict(CM=16.1, EK=10, FL=35, GL=18.5, HB=6.6, LE=31, MR=11, RG=24, UX=35, mass=110, sku="LBN-32"),
+    12: dict(CM=18.1, EK=12, FL=40, GL=24.5, HB=9, LE=35, MR=13, RG=30, UX=45, mass=191, sku="LBN-40"),
+    16: dict(CM=21.1, EK=16, FL=45, GL=28, HB=9, LE=39, MR=14, RG=34, UX=50, mass=300, sku="LBN-50/63"),
+}  # fmt: skip
+
+# ISO 21287 foot HNA: AB, AH, AO, AT, AU, TR, US; mass g (HNA-.. is
+# delivered as a pair of feet with screws).
+HNA: Dict[int, Dict[str, Any]] = {
+    20: dict(AB=7, AH=27, AO=6.25, AT=4, AU=16, TR=22, US=34.5, mass=84),
+    25: dict(AB=7, AH=29, AO=6.25, AT=4, AU=16, TR=26, US=38.5, mass=90),
+    32: dict(AB=7, AH=33.5, AO=7, AT=4, AU=16, TR=32, US=46, mass=123),
+    40: dict(AB=10, AH=38, AO=9, AT=4, AU=18, TR=36, US=54, mass=157),
+    50: dict(AB=10, AH=45, AO=8, AT=5, AU=21, TR=45, US=64, mass=278),
+    63: dict(AB=10, AH=50, AO=8, AT=5, AU=21, TR=50, US=75, mass=328),
+    80: dict(AB=12, AH=63, AO=10.5, AT=6, AU=26, TR=63, US=93, mass=634),
+    100: dict(AB=14.5, AH=74, AO=12.5, AT=6, AU=27, TR=75, US=110, mass=814),
+}  # fmt: skip
+
+# ISO 21287 flange FNC (ADN catalogue): E, FB, MF, R, TF, UF; mass g.
+FNC_ADN: Dict[int, Dict[str, Any]] = {
+    20: dict(E=36, FB=6.6, MF=8, R=22, TF=55, UF=70, mass=141),
+    25: dict(E=40, FB=6.6, MF=8, R=26, TF=60, UF=76, mass=165),
+    32: dict(E=45, FB=7, MF=10, R=32, TF=64, UF=80, mass=221),
+    40: dict(E=54, FB=9, MF=10, R=36, TF=72, UF=90, mass=291),
+    50: dict(E=65, FB=9, MF=12, R=45, TF=90, UF=110, mass=536),
+    63: dict(E=75, FB=9, MF=12, R=50, TF=100, UF=120, mass=679),
+    80: dict(E=93, FB=12, MF=16, R=63, TF=126, UF=150, mass=1495),
+    100: dict(E=110, FB=14, MF=16, R=75, TF=150, UF=175, mass=2041),
+}  # fmt: skip
+
+# ISO 21287 swivel flange SNCL (single eye, ADN catalogue): CD pin bore,
+# E square, EW eye width, FL face to pin, L, MR eye radius; mass g.
+SNCL_ADN: Dict[int, Dict[str, Any]] = {
+    20: dict(CD=8, E=34.5, EW=16, FL=20, L=14, MR=8, mass=38),
+    25: dict(CD=8, E=38.5, EW=16, FL=20, L=14, MR=8, mass=41),
+    32: dict(CD=10, E=45, EW=26, FL=22, L=13, MR=10, mass=71),
+    40: dict(CD=12, E=54, EW=28, FL=25, L=16, MR=12, mass=95),
+    50: dict(CD=12, E=64, EW=32, FL=27, L=16, MR=12, mass=158),
+    63: dict(CD=16, E=75, EW=40, FL=32, L=21, MR=16, mass=225),
+    80: dict(CD=16, E=93, EW=50, FL=36, L=22, MR=16, mass=436),
+    100: dict(CD=20, E=110, EW=60, FL=41, L=27, MR=20, mass=606),
+}  # fmt: skip
